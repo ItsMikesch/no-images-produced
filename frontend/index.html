@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No Images Produced</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="shell" class="shell">
+    <aside class="rail" aria-label="Workspace sidebar">
+      <div class="brand">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="icons.svg#archive"></use></svg></span>
+        <strong>No Images<br>Produced</strong>
+        <button id="collapse" class="icon-button" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true"><svg aria-hidden="true"><use href="icons.svg#sidebar"></use></svg></button>
+      </div>
+      <nav id="navigation" aria-label="Workspace">
+        <button data-page="browser" aria-label="DOJ Browser" title="DOJ Browser"><svg aria-hidden="true"><use href="icons.svg#globe"></use></svg><span>DOJ Browser</span></button>
+        <button data-page="desk" aria-label="Research Desk" title="Research Desk" aria-current="page"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><span>Research Desk</span></button>
+      </nav>
+      <div class="rail-footer">
+        <div class="utility" role="group" aria-label="Workspace tools">
+          <button data-page="activity" class="icon-button" aria-label="Activity" title="Activity"><svg aria-hidden="true"><use href="icons.svg#history"></use></svg></button>
+          <button data-page="settings" class="icon-button" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="icons.svg#settings"></use></svg></button>
+        </div>
+        <span class="local"><i></i><span>Local workspace</span></span>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div><h1 id="page-title">Research Desk</h1><p id="page-description">Your PDFs, media findings, and notes in one workspace.</p></div>
+        <div class="top-actions">
+          <label id="search-box" class="search-box"><svg aria-hidden="true"><use href="icons.svg#search"></use></svg><input id="filter" type="search" aria-label="Search research" placeholder="Search research…"></label>
+          <button id="import-page" class="primary" hidden disabled><svg aria-hidden="true"><use href="icons.svg#import"></use></svg>Import results</button>
+          <button id="add-pdfs" class="primary"><svg aria-hidden="true"><use href="icons.svg#plus"></use></svg>Add PDFs</button>
+        </div>
+      </header>
+
+      <section id="page-desk" class="page desk" aria-label="Research Desk">
+        <article class="panel collection">
+          <div class="section-head"><h2>PDF Collection</h2><span id="count" class="count"></span></div>
+          <label class="visually-hidden" for="status-filter">Filter PDF collection</label>
+          <select id="status-filter"><option value="all">All statuses</option><option value="favorites">Favorites</option><option value="queue">Needs checking</option><option value="media">Has verified media</option><option value="complete">Scan complete</option></select>
+          <div id="records" class="rows scroll"></div>
+        </article>
+
+        <article class="panel record-panel">
+          <div id="record-empty" class="placeholder">
+            <span><svg aria-hidden="true"><use href="icons.svg#file"></use></svg></span>
+            <h2 id="record-empty-title">No PDFs saved yet</h2><p id="record-empty-detail">Import a DOJ results page or add a list of PDF links.</p>
+          </div>
+          <div id="record" class="record" hidden>
+            <div class="record-header">
+              <span class="record-mark"><svg aria-hidden="true"><use href="icons.svg#file"></use></svg></span>
+              <div class="record-heading">
+                <div><h2 id="record-title"></h2><span id="record-status" class="badge"></span></div>
+                <p id="record-meta"></p>
+                <p id="source-status"></p>
+              </div>
+              <div class="record-actions">
+                <button id="verify-pdf" class="secondary" title="Mark this PDF as reviewed without scanning" disabled>Mark as Verified PDF</button>
+                <button id="scan" class="secondary" title="Check alternate extensions for media" disabled><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>Scan media</button>
+              </div>
+            </div>
+            <div id="record-tabs" class="tabs" role="tablist" aria-label="Selected PDF">
+              <button id="tab-preview" data-tab="preview" role="tab" aria-controls="record-preview" aria-selected="true"><svg aria-hidden="true"><use href="icons.svg#file"></use></svg>Preview</button>
+              <button id="tab-media" data-tab="media" role="tab" aria-controls="record-media" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span id="media-tab-label">Media</span></button>
+              <button id="tab-notes" data-tab="notes" role="tab" aria-controls="record-notes" aria-selected="false" tabindex="-1"><svg aria-hidden="true"><use href="icons.svg#edit"></use></svg>Notes</button>
+            </div>
+            <div id="record-preview" class="record-preview" role="tabpanel" aria-labelledby="tab-preview">
+              <div id="desk-preview" class="preview-slot"></div>
+              <div class="insights scroll">
+                <section class="card">
+                  <div class="section-head"><h3 id="media-heading">Media findings</h3><button class="text-button" data-tab="media">View all</button></div>
+                  <div id="media-overview" class="rows"></div>
+                </section>
+                <section class="card notes-card">
+                  <div class="section-head"><h3>Notes</h3><button class="text-button" data-tab="notes">Edit</button></div>
+                  <p id="notes-overview" class="note-text"></p>
+                </section>
+              </div>
+            </div>
+            <div id="record-media" class="tab-content scroll" role="tabpanel" aria-labelledby="tab-media" hidden>
+              <div class="section-head"><h3>Verified files</h3></div>
+              <div id="media-results" class="rows"></div>
+              <details id="record-attempts-box"><summary>Latest scan attempts</summary><ul id="record-attempts" class="attempts"></ul></details>
+            </div>
+            <div id="record-notes" class="tab-content scroll" role="tabpanel" aria-labelledby="tab-notes" hidden>
+              <form id="summary-form">
+                <label for="summary">Summary</label>
+                <textarea id="summary" rows="10" maxlength="25000" placeholder="Record what you found and what you want to check next."></textarea>
+                <button id="save-summary" class="primary">Save summary</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section id="page-browser" class="page browser-layout" aria-label="DOJ Browser" hidden>
+        <article class="panel browser-panel">
+          <div class="pane-toolbar">
+            <div class="browser-controls" aria-label="Browser navigation">
+              <button class="icon-button" data-browser-action="back" aria-label="Go back" title="Go back"><svg aria-hidden="true"><use href="icons.svg#back"></use></svg></button>
+              <button class="icon-button" data-browser-action="forward" aria-label="Go forward" title="Go forward"><svg aria-hidden="true"><use href="icons.svg#forward"></use></svg></button>
+              <button class="icon-button" data-browser-action="reload" aria-label="Reload DOJ page" title="Reload DOJ page"><svg aria-hidden="true"><use href="icons.svg#reload"></use></svg></button>
+            </div>
+            <span class="address" id="browser-address" title="www.justice.gov/epstein"><svg aria-hidden="true"><use href="icons.svg#lock"></use></svg><span>justice.gov/epstein</span></span>
+            <button class="icon-button" data-browser-action="home" aria-label="Open DOJ library home" title="DOJ library home"><svg aria-hidden="true"><use href="icons.svg#home"></use></svg></button>
+          </div>
+          <p class="browser-guide"><strong>If DOJ asks, complete its 18+ confirmation yourself.</strong> In <strong>Search Full Epstein Library</strong>, search for <strong>No Images Produced</strong> to find candidates for media scans. When results appear, click <strong>Import results</strong>.</p>
+          <div id="doj-host" class="native-host"><p id="browser-placeholder">Loading the DOJ Epstein Library…</p></div>
+        </article>
+
+        <div id="browser-preview" class="preview-slot"></div>
+      </section>
+
+      <section id="page-add" class="page" aria-label="Add PDFs" hidden>
+        <article class="panel scroll full-panel form-panel">
+          <div class="section-head"><h2>Add PDF links</h2><button data-page="desk">Back to desk</button></div>
+          <p>Paste DOJ PDF URLs or choose a text file. Regular PDFs and “No Images Produced” PDFs can both be saved and previewed.</p>
+          <form id="import-form">
+            <label class="visually-hidden" for="links">DOJ PDF links</label>
+            <textarea id="links" rows="8" placeholder="https://www.justice.gov/epstein/files/…"></textarea>
+            <input type="file" id="file" aria-label="Choose a text file" accept=".txt,text/plain">
+            <button class="primary" id="import-text">Import links</button>
+          </form>
+          <div class="import-alternative"><button data-page="browser">Open DOJ Browser</button><p>Search for a document, then use Import results or save a single PDF from its preview.</p></div>
+        </article>
+      </section>
+
+      <section id="page-activity" class="page" aria-label="Activity" hidden>
+        <article class="panel scroll full-panel">
+          <div class="section-head"><h2>Import and scan history</h2><button data-page="desk">Back to desk</button></div>
+          <div id="history" class="rows"></div>
+        </article>
+      </section>
+
+      <section id="page-settings" class="page" aria-label="Settings" hidden>
+        <article class="panel scroll full-panel settings-panel">
+          <div class="section-head"><h2>Scan preferences</h2></div>
+          <p class="muted">Choose which extension groups to try when you scan a PDF.</p>
+          <fieldset aria-label="Extension groups">
+            <div class="extension-category"><label><input type="checkbox" name="group" value="video" checked> <strong>Video</strong></label><div id="extensions-video" class="extension-list"></div></div>
+            <div class="extension-category"><label><input type="checkbox" name="group" value="image" checked> <strong>Image</strong></label><div id="extensions-image" class="extension-list"></div></div>
+            <div class="extension-category"><label><input type="checkbox" name="group" value="audio"> <strong>Audio</strong></label><div id="extensions-audio" class="extension-list"></div></div>
+            <div class="extension-category"><label><input type="checkbox" name="group" value="misc"> <strong>Containers</strong></label><div id="extensions-misc" class="extension-list"></div></div>
+          </fieldset>
+          <form id="extension-form">
+            <h3>Custom extensions</h3>
+            <div class="extension-fields">
+              <label>Category <select id="extension-group"><option value="video">Video</option><option value="image">Image</option><option value="audio">Audio</option><option value="misc">Containers</option></select></label>
+              <label>Extensions <input id="extension-input" type="text" placeholder=".rmvb, .f4v" maxlength="300" required></label>
+              <button id="extension-add" class="secondary" disabled>Add extensions</button>
+            </div>
+            <p id="extension-status" class="muted" role="status">Separate multiple extensions with commas or spaces. Custom entries can be removed from the lists above.</p>
+          </form>
+          <label class="stop-option"><input id="first-hit" type="checkbox" checked> Stop at first verified file</label>
+          <p class="muted">Preferences are saved on this device.</p>
+        </article>
+      </section>
+
+
+      <footer class="statusbar">
+        <p id="status" role="status">Your research is saved on this device.</p>
+        <span id="browser-state" class="connection" data-ready="false"><i></i><span>Starting DOJ browser</span></span>
+      </footer>
+    </main>
+  </div>
+
+  <template id="preview-template">
+    <section id="preview-panel" class="preview-panel">
+      <div class="pane-toolbar preview-toolbar">
+        <div><h3>PDF preview</h3><p id="preview-name"></p></div>
+        <div class="actions">
+          <button id="save-preview" class="secondary" hidden><svg aria-hidden="true"><use href="icons.svg#plus"></use></svg>Save PDF</button>
+          <button id="open-source" class="icon-button" aria-label="Open PDF in a larger window" title="Open PDF in a larger window" disabled><svg aria-hidden="true"><use href="icons.svg#external"></use></svg></button>
+        </div>
+      </div>
+      <div id="pdf-host" class="native-host preview-canvas">
+        <div id="preview-empty" class="placeholder">
+          <span><svg aria-hidden="true"><use href="icons.svg#file"></use></svg></span>
+          <h3>No PDF selected</h3><p>Click a PDF in the DOJ Browser to preview it here.</p>
+        </div>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

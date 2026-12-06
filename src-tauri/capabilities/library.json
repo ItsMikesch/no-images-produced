@@ -1,0 +1,20 @@
+{
+  "identifier": "library",
+  "description": "Local research workspace commands",
+  "webviews": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-sync-panes",
+    "allow-browser-navigation",
+    "allow-import-page",
+    "allow-import-text",
+    "allow-load-library",
+    "allow-save-summary",
+    "allow-set-pdf-verified",
+    "allow-set-pdf-favorite",
+    "allow-scan-record",
+    "allow-get-extension-groups",
+    "allow-open-record-link"
+  ]
+}

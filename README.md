@@ -1,0 +1,48 @@
+# No Images Produced
+
+A local desktop research workspace for the DOJ Epstein Library. Save PDF references, review documents, and check for related files with alternate extensions.
+
+![Research Desk with sample PDF records, a document preview, verified media, and notes](docs/research-desk.png)
+
+*Screenshot uses illustrative research records.*
+
+## Download
+
+Get the installer for your system from [GitHub Releases](https://github.com/ItsMikesch/no-images-produced/releases). Each release targets these desktop platforms:
+
+| Platform | Architecture | Package |
+| --- | --- | --- |
+| Windows | x64 | NSIS installer (`.exe`) |
+| macOS | Apple silicon and Intel | Disk image (`.dmg`) |
+| Linux | x64 and ARM64 | Debian package (`.deb`) or AppImage |
+
+Windows installers are unsigned. macOS builds are ad-hoc signed and are not Apple-notarized. OS security prompts and inline PDF support vary by platform.
+
+## How It Works
+
+1. Open **DOJ Browser**. Complete the site's prompts yourself if they appear, then search **No Images Produced** under **Search Full Epstein Library**.
+2. Use **Import results** to collect links from the visible results page, or **Save PDF** to save one document. **Add PDFs** in the Research Desk accepts pasted DOJ URLs or a text file.
+3. Select a record in **Research Desk** to preview the PDF, review media findings, or save a note. Star records to find them again under **Favorites**. Use **Mark as Verified PDF** after manually reviewing a document.
+4. Run **Scan media** on a selected record to probe alternate extensions in its dataset folder. Verified matches include a link you can open or copy. The scanner keeps attempt history and stops if DOJ blocks or redirects the request.
+5. Open **Settings** to view every extension, enable categories, add custom formats, or stop a scan after its first verified match.
+
+A “No Images Produced” notice is a clue to investigate. The app requires a separate successful media probe before it displays a verified media link. Imports cover one visible results page at a time, and scans run on one selected record at a time.
+
+## Local Data
+
+The app keeps its library, favorites, summaries, and scan history in SQLite. The database is `research.sqlite3` under the Tauri app-data directory for `com.noimagesproduced.desktop`. The embedded browser keeps its session in the local WebView profile.
+
+This is an independent tool and is not affiliated with the U.S. Department of Justice.
+
+## Develop
+
+Install Node.js and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system, then run:
+
+```sh
+npm ci
+npm run dev
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+npm run build
+```
+
+In PowerShell, use `npm.cmd` if script execution policy blocks `npm`. Local packages are written to `src-tauri/target/release/bundle`. The tagged GitHub Actions workflow builds packages on Windows, macOS, and Linux and publishes them after every build succeeds.
