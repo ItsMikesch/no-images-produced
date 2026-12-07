@@ -2,9 +2,9 @@
 
 A local desktop research workspace for the DOJ Epstein Library. Save PDF references, review documents, and check for related files with alternate extensions.
 
-![Research Desk with sample PDF records, a document preview, verified media, and notes](docs/research-desk.png)
+![Research Desk showing a No Images Produced PDF notice alongside a verified MP4 playing in a separate window](docs/research-desk.png)
 
-*Screenshot uses illustrative research records.*
+*The Research Desk shows the source PDF alongside a verified video opened in a separate window.*
 
 ## Download
 
