@@ -109,7 +109,7 @@ async fn scan_record(
     let extensions = scan::extensions(&groups, &custom_extensions.unwrap_or_default())?;
     let source = {
         let conn = state.db()?;
-        db::source(&conn, id)?
+        db::source_for_scan(&conn, id)?
     };
     let (run, attempts) = scan::run(&app, &source, extensions, first_hit, progress).await;
     let mut conn = state.db()?;

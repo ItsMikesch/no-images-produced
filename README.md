@@ -21,8 +21,8 @@ Windows installers are unsigned. macOS builds are ad-hoc signed and are not Appl
 ## How It Works
 
 1. Open **DOJ Browser**. Complete the site's prompts yourself if they appear, then search **No Images Produced** under **Search Full Epstein Library**.
-2. Use **Import results** to collect links from the visible results page, or **Save PDF** to save one document. **Add PDFs** in the Research Desk accepts pasted DOJ URLs or a text file.
-3. Select a record in **Research Desk** to preview the PDF, review media findings, or save a note. Star records to find them again under **Favorites**. Use **Mark as Verified PDF** after manually reviewing a document.
+2. Use **Import all PDFs on this page** to save every PDF link on the current results page. For more results, return to **DOJ Browser**, go to the next page, and import again. Use **Save PDF** to save one document, or **Add PDFs** in the Research Desk to import pasted URLs or a text file.
+3. Select a record in **Research Desk** to preview the PDF, review media findings, or save a note. Star records to find them again under **Favorites**. Turn on **No media scan needed** to skip future media scans for the record. Leave it off for **No Images Produced** notices. Turning it off again makes scanning available.
 4. Run **Scan media** on a selected record to probe alternate extensions in its dataset folder. Verified matches include a link you can open or copy. The scanner keeps attempt history and stops if DOJ blocks or redirects the request.
 5. Open **Settings** to view every extension, enable categories, add custom formats, or stop a scan after its first verified match.
 

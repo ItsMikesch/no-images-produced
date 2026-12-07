@@ -189,11 +189,21 @@ pub fn load(conn: &Connection) -> Result<Library, String> {
     })
 }
 
-pub fn source(conn: &Connection, id: i64) -> Result<String, String> {
-    conn.query_row("SELECT url FROM records WHERE id = ?1", [id], |row| {
-        row.get(0)
-    })
-    .map_err(db_error)
+pub fn source_for_scan(conn: &Connection, id: i64) -> Result<String, String> {
+    let (url, has_content): (String, bool) = conn
+        .query_row(
+            "SELECT url, EXISTS(SELECT 1 FROM verified_pdfs WHERE record_id = records.id)
+         FROM records WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .map_err(db_error)?;
+    if has_content {
+        return Err(
+            "Media scan skipped. Turn off No media scan needed to scan this record.".into(),
+        );
+    }
+    Ok(url)
 }
 
 pub fn set_pdf_verified(conn: &Connection, id: i64, verified: bool) -> Result<(), String> {
@@ -295,6 +305,7 @@ mod tests {
             let id = load(&conn).unwrap().records[0].id;
             save_summary(&conn, id, "Dataset checked").unwrap();
             assert!(!load(&conn).unwrap().records[0].verified_pdf);
+            assert_eq!(source_for_scan(&conn, id).unwrap(), pdf);
             set_pdf_verified(&conn, id, true).unwrap();
             set_pdf_verified(&conn, id, true).unwrap();
             assert!(!load(&conn).unwrap().records[0].favorite);
@@ -337,6 +348,9 @@ mod tests {
             let library = load(&conn).unwrap();
             assert_eq!(library.records[0].summary, "Dataset checked");
             assert!(library.records[0].verified_pdf);
+            assert!(source_for_scan(&conn, library.records[0].id)
+                .unwrap_err()
+                .contains("Media scan skipped"));
             assert!(library.records[0].favorite);
             assert_eq!(library.attempts[0].status, 206);
             assert_eq!(library.attempts[0].outcome, "PDF confirmed");
@@ -348,6 +362,7 @@ mod tests {
             assert_eq!(library.activity.len(), 4);
             set_pdf_verified(&conn, library.records[0].id, false).unwrap();
             assert!(!load(&conn).unwrap().records[0].verified_pdf);
+            assert_eq!(source_for_scan(&conn, library.records[0].id).unwrap(), pdf);
             set_pdf_favorite(&conn, library.records[0].id, false).unwrap();
             assert!(!load(&conn).unwrap().records[0].favorite);
         }

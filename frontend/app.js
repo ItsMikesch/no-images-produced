@@ -22,10 +22,12 @@ function status(message, error = false) {
 }
 
 function updateControls() {
+  const record = selectedRecord();
   el("import-page").disabled = state.busy || !state.browserReady;
   for (const id of ["import-text", "save-summary"]) el(id).disabled = state.busy;
-  el("scan").disabled = state.busy || !state.browserReady || !selectedRecord();
-  el("verify-pdf").disabled = state.busy || !selectedRecord();
+  el("scan").disabled = state.busy || !state.browserReady || !record || record.verified_pdf;
+  el("pdf-has-content").disabled = state.busy || !record;
+  el("pdf-has-content").checked = Boolean(record?.verified_pdf);
   el("open-source").disabled = state.busy || !previewUrl();
   el("save-preview").disabled = state.busy;
 }
@@ -104,7 +106,7 @@ function indexLibrary() {
 function scanState(record) {
   const { scan, attempts, media } = analysisFor(record);
   if (state.scanning === record.id) return { label: "Scanning", tone: "queued", queued: true };
-  if (record.verified_pdf) return { label: "Verified PDF", tone: "verified", queued: false };
+  if (record.verified_pdf) return { label: "Media scan skipped", tone: "neutral", queued: false };
   if (!scan) return { label: "Queued", tone: "queued", queued: true };
   if (attempts.some((attempt) => attempt.outcome === "Blocked")) return { label: "Blocked", tone: "blocked", queued: true };
   if (!/^\d+ verified \/ \d+ checked$/.test(scan.detail)) return { label: "Needs attention", tone: "blocked", queued: true };
@@ -249,9 +251,9 @@ function renderRecord() {
   el("record-title").textContent = filename(record.url);
   el("record-status").textContent = label;
   el("record-status").className = "badge " + tone;
-  el("verify-pdf").textContent = record.verified_pdf ? "Undo PDF verification" : "Mark as Verified PDF";
-  el("verify-pdf").title = record.verified_pdf ? "Clear the manual PDF verification" : "Mark this PDF as reviewed without scanning";
-  el("record-meta").textContent = dataset(record.url) + (scan ? " · Scanned " + new Date(scan.at).toLocaleString() : " · Awaiting first scan");
+  const scanMeta = scan ? " · Last scan " + new Date(scan.at).toLocaleString()
+    : record.verified_pdf ? "" : " · Awaiting first scan";
+  el("record-meta").textContent = dataset(record.url) + scanMeta;
   el("record-meta").title = scan?.detail ?? record.url;
   const sourceStatus = el("source-status");
   const found = [...media.values()];
@@ -260,7 +262,7 @@ function renderRecord() {
   sourceStatus.classList.toggle("source-success", found.length > 0);
   sourceStatus.textContent = found.length
     ? "Verified media found: " + found.map((attempt) => filename(attempt.url)).join(", ")
-    : record.verified_pdf ? "Manually verified in Preview" : ({
+    : record.verified_pdf ? "No media scan needed · Marked in Preview" : ({
     "No Images Produced notice": "No Images Produced notice. Use Scan media to check for alternate files.",
     "Document text found": "PDF document text found. You can review it in Preview.",
     "PDF confirmed": "PDF format confirmed. Page content could not be classified.",
@@ -495,7 +497,12 @@ async function importLinks(command, args, preferredUrl = null) {
   await refresh(preferredUrl ?? (command === "import_page" ? state.browserPreview : null));
   showTab("preview");
   showPage("desk");
-  status(result.added + " added · " + result.existing + " already saved.");
+  if (command === "import_page") {
+    const added = result.added + (result.added === 1 ? " PDF" : " PDFs");
+    status("Added " + added + " from this results page · " + result.existing + " already saved. For more, return to DOJ Browser and go to the next results page.");
+  } else {
+    status(result.added + " added · " + result.existing + " already saved.");
+  }
 }
 
 document.addEventListener("click", (event) => {
@@ -522,7 +529,7 @@ for (const button of document.querySelectorAll("[data-browser-action]")) {
       .catch((error) => status(String(error), true));
   });
 }
-el("import-page").addEventListener("click", () => action(() => importLinks("import_page"), "Reading the visible DOJ results page…"));
+el("import-page").addEventListener("click", () => action(() => importLinks("import_page"), "Importing PDF links from this results page…"));
 for (const id of ["filter", "status-filter"]) el(id).addEventListener("input", () => {
   renderCollection({ selectionChanged: true });
   renderRecord();
@@ -572,19 +579,20 @@ el("summary-form").addEventListener("submit", (event) => {
     status("Summary saved.");
   });
 });
-el("verify-pdf").addEventListener("click", () => {
+el("pdf-has-content").addEventListener("change", (event) => {
   const record = selectedRecord();
   if (!record) return;
-  const verified = !record.verified_pdf;
+  const verified = event.currentTarget.checked;
   action(async () => {
     await invoke("set_pdf_verified", { id: record.id, verified });
+    record.verified_pdf = verified;
     await refresh();
-    status(filename(record.url) + (verified ? " · Verified PDF" : " · PDF verification cleared"));
+    status(filename(record.url) + (verified ? " · Media scan skipped" : " · Media scan available"));
   });
 });
 el("scan").addEventListener("click", () => {
   const record = selectedRecord();
-  if (!record) return;
+  if (!record || record.verified_pdf) return;
   action(async () => {
     state.scanning = record.id;
     renderCollection();

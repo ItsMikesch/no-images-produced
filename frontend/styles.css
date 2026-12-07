@@ -144,7 +144,14 @@ textarea { resize: vertical; }
 .record-heading p { color: var(--muted); font-size: 12px; margin-top: 2px; }
 .record-heading .source-notice { color: #865100; font-weight: 600; }
 .record-heading .source-success { color: #176646; font-weight: 650; overflow-wrap: anywhere; }
-.record-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.record-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.pdf-content-switch { position: relative; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.pdf-content-switch input { position: absolute; width: 30px; height: 18px; inset-inline-start: 0; margin: 0; opacity: 0; }
+.switch-track { width: 30px; height: 18px; border-radius: 10px; background: #63758c; display: inline-flex; align-items: center; padding: 2px; flex: none; }
+.switch-track::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.pdf-content-switch input:checked + .switch-track { background: #1165c5; justify-content: flex-end; }
+.pdf-content-switch input:focus-visible + .switch-track { outline: 2px solid #126dd5; outline-offset: 2px; }
+.pdf-content-switch:has(input:disabled) { opacity: .55; cursor: default; }
 .badge { background: #edf2f8; color: #445a74; font-size: 11px; border-radius: 999px; font-weight: 650; padding: 2px 7px; white-space: nowrap; }
 .badge.queued { background: #fff0d9; color: #865100; }
 .badge.blocked { background: #fcece9; color: #922e23; }
@@ -194,6 +201,9 @@ textarea { resize: vertical; }
 .browser-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(230px, 1fr); gap: 11px; }
 .browser-controls { display: flex; gap: 3px; }
 .browser-guide { padding: 7px 9px; color: #395571; background: #f0f6ff; border-radius: 7px; font-size: 12px; }
+.import-walkthrough { margin-top: 5px; }
+.import-walkthrough ol { margin: 6px 0 0; padding-inline-start: 20px; }
+.import-walkthrough li + li { margin-top: 3px; }
 .address { flex: 1; min-width: 0; min-height: 34px; display: flex; align-items: center; gap: 6px; padding: 4px 7px; background: #f1f5fa; border-radius: 7px; color: #425d7a; font-size: 12px; }
 .address span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .address svg { width: 13px; height: 13px; }
@@ -234,6 +244,6 @@ input[type="checkbox"] { accent-color: #1165c5; }
   .desk { grid-template-columns: 170px minmax(0, 1fr); gap: 7px; }
   .record-header { padding-inline: 9px; gap: 6px; }
   .record-mark { display: none; }
-  .record-actions { flex-direction: column; align-items: flex-end; }
+  .record-header { flex-wrap: wrap; }
   .topbar p { font-size: 12px; }
 }

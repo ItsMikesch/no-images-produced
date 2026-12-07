@@ -33,7 +33,7 @@
         <div><h1 id="page-title">Research Desk</h1><p id="page-description">Your PDFs, media findings, and notes in one workspace.</p></div>
         <div class="top-actions">
           <label id="search-box" class="search-box"><svg aria-hidden="true"><use href="icons.svg#search"></use></svg><input id="filter" type="search" aria-label="Search research" placeholder="Search research…"></label>
-          <button id="import-page" class="primary" hidden disabled><svg aria-hidden="true"><use href="icons.svg#import"></use></svg>Import results</button>
+          <button id="import-page" class="primary" aria-describedby="import-scope" hidden disabled><svg aria-hidden="true"><use href="icons.svg#import"></use></svg>Import all PDFs on this page</button>
           <button id="add-pdfs" class="primary"><svg aria-hidden="true"><use href="icons.svg#plus"></use></svg>Add PDFs</button>
         </div>
       </header>
@@ -60,7 +60,11 @@
                 <p id="source-status"></p>
               </div>
               <div class="record-actions">
-                <button id="verify-pdf" class="secondary" title="Mark this PDF as reviewed without scanning" disabled>Mark as Verified PDF</button>
+                <label class="pdf-content-switch" title="Turn on for a document with content. Leave off for No Images Produced notices.">
+                  <input id="pdf-has-content" type="checkbox" role="switch" disabled>
+                  <span class="switch-track" aria-hidden="true"></span>
+                  No media scan needed
+                </label>
                 <button id="scan" class="secondary" title="Check alternate extensions for media" disabled><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>Scan media</button>
               </div>
             </div>
@@ -109,7 +113,18 @@
             <span class="address" id="browser-address" title="www.justice.gov/epstein"><svg aria-hidden="true"><use href="icons.svg#lock"></use></svg><span>justice.gov/epstein</span></span>
             <button class="icon-button" data-browser-action="home" aria-label="Open DOJ library home" title="DOJ library home"><svg aria-hidden="true"><use href="icons.svg#home"></use></svg></button>
           </div>
-          <p class="browser-guide"><strong>If DOJ asks, complete its 18+ confirmation yourself.</strong> In <strong>Search Full Epstein Library</strong>, search for <strong>No Images Produced</strong> to find candidates for media scans. When results appear, click <strong>Import results</strong>.</p>
+          <div class="browser-guide">
+            <p id="import-scope"><strong>One results page at a time.</strong> Import saves every PDF link on the current page to your Research Desk. To import the next page, use DOJ’s <strong>Next</strong>, then import again.</p>
+            <details class="import-walkthrough">
+              <summary>How to import PDFs</summary>
+              <ol>
+                <li>Complete DOJ’s 18+ confirmation yourself if prompted.</li>
+                <li>In <strong>Search Full Epstein Library</strong>, search for <strong>No Images Produced</strong> to find media scan candidates.</li>
+                <li>When the results appear, click <strong>Import all PDFs on this page</strong>. The Research Desk will show how many were added. Previously saved links are counted once.</li>
+                <li>For a single document, click its link and choose <strong>Save PDF</strong> in the preview.</li>
+              </ol>
+            </details>
+          </div>
           <div id="doj-host" class="native-host"><p id="browser-placeholder">Loading the DOJ Epstein Library…</p></div>
         </article>
 
@@ -126,7 +141,7 @@
             <input type="file" id="file" aria-label="Choose a text file" accept=".txt,text/plain">
             <button class="primary" id="import-text">Import links</button>
           </form>
-          <div class="import-alternative"><button data-page="browser">Open DOJ Browser</button><p>Search for a document, then use Import results or save a single PDF from its preview.</p></div>
+          <div class="import-alternative"><button data-page="browser">Open DOJ Browser</button><p>Use <strong>Import all PDFs on this page</strong> for the full results page or <strong>Save PDF</strong> in the preview for one document.</p></div>
         </article>
       </section>
 

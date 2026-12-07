@@ -1,6 +1,6 @@
 [package]
 name = "no-images-produced"
-version = "2.0.11"
+version = "2.0.13"
 edition = "2021"
 
 [build-dependencies]
